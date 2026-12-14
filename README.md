@@ -1,16 +1,53 @@
 # cinnaMac
 
 This isn't a product or a polished installer — it's a snapshot of how my desktop
-looks and behaves (BEWARE IT MAY NOT WORK IN YOUR MACHINE). Most of it is just a handful of config files and two small
-helper scripts.
+looks and behaves (BEWARE IT MAY NOT WORK IN YOUR MACHINE). Most of it is a handful
+of config files and helper scripts, plus two Cinnamon applets that fake the macOS
+menu bar.
 
 
-## One honest limitation
+## The menu bar
 
-Cinnamon has no real global menu bar. Unfortunately there is no way to get `File`, `Edit`,
-`View` living up in the panel the way macOS does it :/. As an aesthetic alternative i tweaked the Calendar applet by just inserting the text on it. That's a limitation of the desktop environment itself.
-//
-<img width="407" height="40" alt="image" src="https://github.com/user-attachments/assets/b102884d-98c5-4cc7-b32f-2b1f8c0424b0" />
+Cinnamon has no real global menu bar: the focused application's own `File`, `Edit`,
+`View` menus cannot be lifted into the panel the way macOS does it. What this repo
+does instead is fake it with two small applets.
+
+| Applet | UUID | What you get |
+| --- | --- | --- |
+| **Mac Menu** | `macapplemenu@zulufrik` | Apple-style system menu: About This Mac, System Settings, App Store, Recent Items, Force Quit, Sleep, Restart, Shut Down, Lock Screen, Log Out |
+| **Mac Menu Bar** | `macmenubar@zulufrik` | `App / File / Edit / View / Go / Window / Help`, with the focused application's name in the first slot |
+
+Both are plain Cinnamon applets in JavaScript — no Qt, no webkit, no GNOME Shell
+extension. Keeping the honest part: these are native Cinnamon popups, not each
+application's real menu model. The bar looks right and the common actions work
+(Copy sends `Ctrl+C` to the focused window, Go opens your folders, Quit asks the
+application to close), but the items are approximations, not a live menu.
+
+### Install the applets
+
+```bash
+git clone https://github.com/Zulufrik/cinnaMac.git
+cd cinnaMac
+bash install-applets.sh
+```
+
+The script copies both applets to `~/.local/share/cinnamon/applets/`, backs up any
+previous copy to `~/.local/share/cinnamon-applets-backup/<timestamp>/`, and
+restarts Cinnamon. No sudo. Then open **Cinnamon Settings → Applets** and add
+**Mac Menu** and **Mac Menu Bar** to the panel.
+
+`bash install-applets.sh --uninstall` removes them again; `--dry-run` shows the
+steps without touching anything.
+
+### Requirements for the applets
+
+- Cinnamon 6.4 (the only version tested).
+- `xdotool` for the keyboard actions (Copy, Paste, Hidden Files, …).
+- Optional: `nemo` for Recent Items, `gnome-software` for the App Store.
+
+SF Pro is what makes it look right, and it is **not** bundled here: it is Apple's
+font and its licence is yours to respect. The applets follow the panel font and
+weight, so any reasonably tight sans-serif works.
 
 
 ## LibreOffice
@@ -35,9 +72,9 @@ but not the per-applet JSON files or any other part of the system.
 ## A note on portability
 
 This is a snapshot of one machine, not a template. Cinnamon versions drift, keys
-come and go, and extensions and applets have to be installed separately for any
-of this to look right. If you're reading this hoping to reproduce it exactly:
-good luck, and start with the themes and fonts.
+come and go, and third-party extensions and applets have to be installed
+separately for any of this to look right. If you're reading this hoping to
+reproduce it exactly: good luck, and start with the themes and fonts.
 
 ## Keeping it tidy
 

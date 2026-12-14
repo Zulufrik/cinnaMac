@@ -4,6 +4,10 @@ assets/apple-logo-source.png
 *.jpg
 *.jpeg
 
+# Applet icons and screenshots are part of the applets, so they must be tracked
+!/macapplemenu@zulufrik/**/*.png
+!/macmenubar@zulufrik/**/*.png
+
 # Fontes (baixadas pelo install.sh)
 *.ttf
 *.otf

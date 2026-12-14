@@ -1,0 +1,10 @@
+{
+    "uuid": "macmenubar@zulufrik",
+    "name": "Mac Menu Bar",
+    "description": "Mac menu bar style",
+    "version": "1.0.0",
+    "author": "Zulufrik",
+    "max-instances": 1,
+    "cinnamon-version": ["6.4"],
+    "hide-configuration": true
+}
