@@ -3,13 +3,13 @@
 # install.sh - Cinnamon "igualzinho um Mac" para openSUSE Leap 16.1
 #
 # Aplica todas as configurações essenciais do Cinnamon com visual/macOS:
-#   - Painel Mac (menu bar) com logo Apple, título da janela ativa, bandeja
-#   - Launchpad via Cinnamenu (modo grade, ícones grandes, sem categorias)
+#   - Painel Mac com os applets Mac Menu e Mac Menu Bar
+#   - Launchpad via Cinnamenu (lista, busca e atalho Super)
 #   - Spotlight via Super + Espaço
-#   - Efeitos de janela no mínimo (performance)
+#   - Efeitos de janela no padrão do Cinnamon
 #   - Relógio estilo macOS (12 horas), bateria com porcentagem
 #   - Wallpaper dinâmico (Monterey / Ventura / Sonoma / WhiteSur dark)
-#   - Tela de login LightDM + Slick Greeter com logo Apple
+#   - Tela de login LightDM + Slick Greeter (fundo Monterey, Inter 11)
 #   - Fontes SF Pro e SF Mono Nerd Font
 #   - Swappiness otimizado (10)
 #
@@ -49,7 +49,7 @@ echo "============================================================"
 # -----------------------------------------------------------------------------
 echo -e "\n==> Verificando pacotes essenciais..."
 if command -v zypper >/dev/null 2>&1; then
-    ESSENTIAL="cinnamon lightdm lightdm-slick-greeter nemo vlc flatpak"
+    ESSENTIAL="cinnamon lightdm lightdm-slick-greeter nemo celluloid pix flatpak xdotool"
     echo "   Pacotes recomendados: ${ESSENTIAL}"
     echo "   Se algum estiver faltando, rode:"
     echo "     sudo zypper install --no-recommends ${ESSENTIAL}"
@@ -58,13 +58,19 @@ else
 fi
 
 # -----------------------------------------------------------------------------
-# 2. gsettings (usuario)
+# 2. Applets Mac (precisam existir antes do gsettings que os coloca no painel)
+# -----------------------------------------------------------------------------
+echo -e "\n==> Instalando os applets Mac Menu..."
+bash "${SCRIPT_DIR}/install-applets.sh" --no-restart
+
+# -----------------------------------------------------------------------------
+# 3. gsettings (usuario)
 # -----------------------------------------------------------------------------
 echo -e "\n==> Aplicando gsettings do Cinnamon..."
 bash "${CONFIGS}/gsettings.sh"
 
 # -----------------------------------------------------------------------------
-# 3. Configuracoes de usuario (cinnamon spices, portal, backgrounds)
+# 4. Configuracoes de usuario (cinnamon spices, portal, backgrounds)
 # -----------------------------------------------------------------------------
 echo -e "\n==> Copiando configuracoes de usuario..."
 
@@ -95,12 +101,16 @@ echo "   OK: xdg-desktop-portal/portals.conf"
 # Wallpaper dinâmico
 BG_DEST="${USER_HOME}/.local/share/backgrounds"
 mkdir -p "${BG_DEST}"
-cp "${CONFIGS}/backgrounds/macos-slideshow.xml" "${BG_DEST}/macos-slideshow.xml"
+sed "s|__HOME__|${USER_HOME}|g" "${SCRIPT_DIR}/backgrounds/macos-slideshow.xml" \
+    > "${BG_DEST}/macos-slideshow.xml"
 echo "   OK: backgrounds/macos-slideshow.xml"
-echo "   ATENCAO: copie os arquivos de fundo (Monterey-dark.jpg, etc.) para ${BG_DEST}"
+for img in Monterey-dark Ventura-dark Sonoma-dark WhiteSur-dark; do
+    [ -f "${BG_DEST}/${img}.jpg" ] || \
+        echo "   AVISO: falta ${BG_DEST}/${img}.jpg (o slideshow vai pular esse)"
+done
 
 # -----------------------------------------------------------------------------
-# 4. Configuracoes de sistema (precisam de root)
+# 5. Configuracoes de sistema (precisam de root)
 # -----------------------------------------------------------------------------
 echo -e "\n==> Copiando configuracoes de sistema (root)..."
 
@@ -111,16 +121,8 @@ need_root bash -c '
     cp '"${CONFIGS}"'/lightdm/slick-greeter.conf /etc/lightdm/slick-greeter.conf
     echo "   OK: /etc/lightdm/lightdm.conf e slick-greeter.conf"
 '
-
-# SDDM (fallback de emergencia - opcional)
-if [[ -d /etc/sddm.conf.d ]]; then
-    need_root bash -c '
-        mkdir -p /etc/sddm.conf.d
-        cp '"${CONFIGS}"'/sddm/kde_settings.conf /etc/sddm.conf.d/kde_settings.conf
-        echo "   OK: /etc/sddm.conf.d/kde_settings.conf (fallback)"
-    '
-else
-    echo "   AVISO: /etc/sddm.conf.d nao existe; pulando SDDM."
+if [[ ! -f /usr/share/backgrounds/Monterey-login.jpg ]]; then
+    echo "   AVISO: /usr/share/backgrounds/Monterey-login.jpg ausente; o greeter fica sem fundo."
 fi
 
 # sysctl (performance)
@@ -131,7 +133,7 @@ need_root bash -c '
 '
 
 # -----------------------------------------------------------------------------
-# 5. Logo Apple (precisa de root + imagem fonte em assets/)
+# 6. Logo Apple (opcional; nada depende dele)
 # -----------------------------------------------------------------------------
 echo -e "\n==> Logo Apple..."
 if [[ -f "${SCRIPT_DIR}/assets/apple-logo-source.png" ]]; then
@@ -144,14 +146,14 @@ else
 fi
 
 # -----------------------------------------------------------------------------
-# 6. Ajustar heranca de icones WhiteSur (tirar Breeze)
+# 7. Ajustar heranca de icones WhiteSur (tirar Breeze)
 # -----------------------------------------------------------------------------
 echo -e "\n==> Ajustando heranca de icones WhiteSur..."
 need_root python3 "${SCRIPT_DIR}/scripts/fix-whitesur-icons.py"
 echo "   OK: WhiteSur nao herda mais do Breeze."
 
 # -----------------------------------------------------------------------------
-# 7. Fontes SF Pro e SF Mono Nerd Font
+# 8. Fontes SF Pro e SF Mono Nerd Font
 # -----------------------------------------------------------------------------
 echo -e "\n==> Instalando fontes..."
 
@@ -193,18 +195,16 @@ else
 fi
 
 # -----------------------------------------------------------------------------
-# 8. Sessão padrão e display manager
+# 9. Sessão padrão e display manager
 # -----------------------------------------------------------------------------
 echo -e "\n==> Confirmando LightDM como display manager..."
 if command -v update-alternatives >/dev/null 2>&1; then
-    need_root /usr/sbin/update-alternatives --set default-displaymanager /usr/lib/X11/displaymanagers/lightdm 2>/dev/null || true
-elif command -v update-alternatives >/dev/null 2>&1; then
     need_root update-alternatives --set default-displaymanager /usr/lib/X11/displaymanagers/lightdm 2>/dev/null || true
 fi
 echo "   OK: display manager = $(readlink -f /etc/alternatives/default-displaymanager 2>/dev/null || echo desconhecido)"
 
 # -----------------------------------------------------------------------------
-# 9. LibreOffice com o tema do Cinnamon (GTK3)
+# 10. LibreOffice com o tema do Cinnamon (GTK3)
 # -----------------------------------------------------------------------------
 echo -e "\n==> Integrando LibreOffice ao tema do Cinnamon..."
 if command -v libreoffice >/dev/null 2>&1; then
@@ -214,7 +214,8 @@ else
 fi
 
 # -----------------------------------------------------------------------------
-# 10. Tema dos apps Qt (GTK3)
+# 11. Tema dos apps Qt (GTK3)
+#    Mantido enquanto qt5ct/qt6ct existirem; sai junto com os pacotes Qt.
 # -----------------------------------------------------------------------------
 echo -e "\n==> Unificando o tema dos apps Qt..."
 mkdir -p "${USER_HOME}/.config/environment.d"
@@ -223,7 +224,7 @@ need_root install -m 644 "${CONFIGS}/qt/zz-qt-theme.sh" /etc/profile.d/zz-qt-the
 echo "   OK: Qt5 e Qt6 seguem o tema GTK (WhiteSur-Dark)."
 
 # -----------------------------------------------------------------------------
-# 11. Reiniciar Cinnamon
+# 12. Reiniciar Cinnamon
 # -----------------------------------------------------------------------------
 echo -e "\n==> Reiniciando o Cinnamon para aplicar..."
 dbus-send --session --print-reply --dest=org.Cinnamon /org/Cinnamon org.Cinnamon.RestartCinnamon boolean:true >/dev/null 2>&1 || true
@@ -234,9 +235,9 @@ echo "  Instalacao concluida!"
 echo "============================================================"
 echo ""
 echo "Próximos passos:"
-echo "  1. Reinicie o computador para validar o LightDM com o logo Apple."
-echo "  2. Se o LightDM falhar, use Ctrl+Alt+F2, faça login e rode:"
-echo "     sudo /usr/sbin/update-alternatives --set default-displaymanager /usr/lib/X11/displaymanagers/sddm"
-echo "     sudo reboot"
+echo "  1. Reinicie o computador para validar o LightDM."
+echo "  2. Se o LightDM falhar, use Ctrl+Alt+F2, faça login e verifique:"
+echo "     systemctl status lightdm"
+echo "     sudo journalctl -u lightdm -b"
 echo "  3. Atalho do Launchpad/Spotlight: Super + Espaço"
 echo ""

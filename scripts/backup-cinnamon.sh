@@ -34,6 +34,7 @@ fi
 awk '
     /^command-history=/              { next }
     /^night-light-last-coordinates=/ { next }
+    /^default-message=/              { next }
     { print }
 ' "$tmp" >"$clean"
 

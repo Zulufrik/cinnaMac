@@ -1,5 +1,8 @@
 #!/usr/bin/python3
-"""Gera e instala o logo Apple branco para o menu Cinnamenu e o greeter LightDM.
+"""Gera e instala o logo Apple branco em /usr/share/pixmaps/apple-logo.png.
+
+Opcional: o install.sh não depende dele e não mexe no greeter. Serve para quem
+quiser usar o logo como ícone do Cinnamenu (menu-icon) ou em outro atalho.
 
 Requisitos: Pillow (pip install pillow) e rodar como root (pkexec).
 A imagem fonte deve ser colocada em assets/apple-logo-source.png
@@ -15,7 +18,6 @@ SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "
 SRC = os.path.abspath(SRC)
 PIXMAP = "/usr/share/pixmaps/apple-logo.png"
 HICOLOR = "/usr/share/icons/hicolor/256x256/apps/apple-logo.png"
-GREETER_CONF = "/etc/lightdm/slick-greeter.conf"
 
 
 def make_logo():
@@ -49,22 +51,6 @@ def main():
     print("Instalado:", HICOLOR)
 
     subprocess.run(["gtk-update-icon-cache", "-f", "-t", "/usr/share/icons/hicolor"], check=False)
-
-    # Atualiza/insere logo= no slick-greeter.conf
-    lines = []
-    if os.path.exists(GREETER_CONF):
-        with open(GREETER_CONF) as fh:
-            lines = fh.read().splitlines()
-    lines = [ln for ln in lines if not ln.startswith("logo=")]
-    try:
-        idx = lines.index("[Greeter]") + 1
-    except ValueError:
-        lines.insert(0, "[Greeter]")
-        idx = 1
-    lines.insert(idx, "logo=" + PIXMAP)
-    with open(GREETER_CONF, "w") as fh:
-        fh.write("\n".join(lines) + "\n")
-    print("Greeter logo configurado em", GREETER_CONF)
     return 0
 
 

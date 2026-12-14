@@ -30,7 +30,7 @@
         "description": "Date format",
         "dependency": "use-custom-format",
         "tooltip": "Set your custom format here.",
-        "value": "%a %d %b  %-I:%M %p"
+        "value": "%a %b %e  %-I:%M %p"
     },
     "custom-tooltip-format": {
         "type": "entry",

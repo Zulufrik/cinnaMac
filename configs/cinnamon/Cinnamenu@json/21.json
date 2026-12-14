@@ -128,7 +128,7 @@
             ]
         },
         "tips-section": {
-            "type": "page",
+            "type": "section",
             "title": "Tips",
             "keys": [
                 "info1",
@@ -154,40 +154,32 @@
             "Development",
             "Science",
             "Multimedia",
-            "Universal Access",
             "Administration",
             "Preferences",
             "places",
             "recents",
-            "emoji:",
-            "/home/zulu"
+            "emoji:"
         ]
     },
     "custom-menu-width": {
         "type": "generic",
         "default": 800,
-        "value": 1900
+        "value": 800
     },
     "custom-menu-height": {
         "type": "generic",
         "default": 530,
-        "value": 1040
+        "value": 530
     },
     "recent-apps": {
         "type": "generic",
         "default": [],
-        "value": [
-            "blueman-manager.desktop",
-            "cinnamon-settings.desktop",
-            "cinnamon-settings-keyboard.desktop",
-            "xreader.desktop",
-            "vlc.desktop"
-        ]
+        "value": []
     },
     "search-start-folder": {
         "type": "generic",
         "default": "",
-        "value": "/home/zulu"
+        "value": ""
     },
     "folder-categories": {
         "type": "generic",
@@ -208,7 +200,7 @@
             "Grid": 1
         },
         "tooltip": "View applications as list or grid",
-        "value": 1
+        "value": 0
     },
     "show-sidebar": {
         "type": "switch",
@@ -229,7 +221,7 @@
             "Right": 3
         },
         "tooltip": "Choose where to show the sidebar",
-        "value": 0
+        "value": 1
     },
     "sidebar-favorites": {
         "dependency": "show-sidebar",
@@ -243,7 +235,7 @@
             "Apps and files": 3
         },
         "tooltip": "Show your favorite apps and file icons on the sidebar",
-        "value": 0
+        "value": 3
     },
     "description-placement": {
         "type": "combobox",
@@ -255,7 +247,7 @@
             "None": 2
         },
         "tooltip": "Choose where to show application descriptions",
-        "value": 2
+        "value": 0
     },
     "show-categories": {
         "type": "switch",
@@ -270,7 +262,7 @@
         "default": true,
         "description": "Show bookmarks and places",
         "tooltip": "Show bookmarks and places category in the menu",
-        "value": false
+        "value": true
     },
     "show-recents-category": {
         "dependency": "show-categories",
@@ -278,7 +270,7 @@
         "default": true,
         "description": "Show recent items",
         "tooltip": "Show recent items category in the menu",
-        "value": false
+        "value": true
     },
     "show-favorite-apps-category": {
         "dependency": "show-categories",
@@ -294,7 +286,7 @@
         "default": true,
         "description": "Show home folder",
         "tooltip": "Show home folder category in the menu",
-        "value": false
+        "value": true
     },
     "show-emoji-category": {
         "dependency": "show-categories",
@@ -302,7 +294,7 @@
         "default": true,
         "description": "Show emoji category",
         "tooltip": "Show emoji category in the menu",
-        "value": false
+        "value": true
     },
     "menu-editor-button": {
         "type": "button",
@@ -313,7 +305,7 @@
         "type": "keybinding",
         "description": "Keyboard shortcut to open and close the menu",
         "default": "Super_L::Super_R",
-        "value": "<Super>space"
+        "value": "Super_L::Super_R"
     },
     "activate-on-hover": {
         "type": "checkbox",
@@ -338,7 +330,7 @@
         "default": false,
         "description": "Use menu animations",
         "tooltip": "Animate the menu on open and close",
-        "value": true
+        "value": false
     },
     "category-click": {
         "dependency": "show-categories",
@@ -361,7 +353,7 @@
             "Places": 3,
             "All applications": 4
         },
-        "value": 4
+        "value": 0
     },
     "enable-autoscroll": {
         "type": "checkbox",
@@ -406,7 +398,7 @@
             "Custom": 13
         },
         "tooltip": "Show an internet search option in search results",
-        "value": 1
+        "value": 6
     },
     "web-search-custom-url": {
         "dependency": "web-search-option=13",
@@ -422,7 +414,7 @@
         "default": false,
         "description": "Web search suggestions",
         "tooltip": "With web search option, also show search suggestions. (Note: Search suggestions are provided by DuckDuckGo)",
-        "value": true
+        "value": false
     },
     "enable-home-folder-search": {
         "type": "checkbox",
@@ -511,7 +503,7 @@
         "default_category": "Linux",
         "default_icon": "cinnamon-symbolic",
         "tooltip": "Panel icon",
-        "value": "/usr/share/pixmaps/apple-logo.png"
+        "value": "application-x-gnome-saved-search"
     },
     "menu-icon-size-custom": {
         "type": "checkbox",
@@ -530,7 +522,7 @@
         "description": "Panel icon size (pixels)",
         "dependency": "menu-icon-size-custom",
         "tooltip": "Choose a custom size for the panel icon",
-        "value": 22
+        "value": 24
     },
     "menu-label": {
         "type": "entry",
@@ -560,7 +552,7 @@
         "units": "",
         "description": "Applications list icon size (pixels)",
         "tooltip": "Applications list icon size (pixels)",
-        "value": 36
+        "value": 18
     },
     "apps-grid-icon-size": {
         "type": "spinbutton",
@@ -571,7 +563,7 @@
         "units": "",
         "description": "Applications grid icon size (pixels)",
         "tooltip": "Applications grid icon size (pixels)",
-        "value": 112
+        "value": 14
     },
     "sidebar-icon-size": {
         "dependency": "show-sidebar",
@@ -583,7 +575,7 @@
         "units": "",
         "description": "Sidebar icon size (pixels)",
         "tooltip": "Sidebar icon size (pixels)",
-        "value": 22
+        "value": 32
     },
     "use-box-style": {
         "dependency": "show-sidebar",
